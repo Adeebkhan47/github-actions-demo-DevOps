@@ -146,6 +146,9 @@ jobs:
         run: |
           tailscale status
           tailscale ping --timeout=10s 100.108.219.30
+
+      - name: Verify SSH Port
+        run: |
           nc -vz -w 10 100.108.219.30 22
 
       - name: Deploy Through Windows SSH
