@@ -143,13 +143,10 @@ jobs:
           tags: tag:ci
 
       - name: Verify Tailscale Connection
-        run: |
-          tailscale status
-          tailscale ping --timeout=10s 100.108.219.30
+        run: tailscale status
 
-      - name: Verify SSH Port
-        run: |
-          nc -vz -w 10 100.108.219.30 22
+      - name: Test SSH Port
+        run: nc -vz -w 10 100.108.219.30 22
 
       - name: Deploy Through Windows SSH
         uses: appleboy/ssh-action@v1.2.2
