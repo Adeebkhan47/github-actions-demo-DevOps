@@ -1,85 +1,85 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Task Tracker</title>
-  </head>
-  <body>
-    <div class="bg-orb bg-orb-top" aria-hidden="true"></div>
-    <div class="bg-orb bg-orb-bottom" aria-hidden="true"></div>
 
-    <main class="app-shell">
-      <section class="card" aria-labelledby="app-title">
-        <header class="card-header">
-          <div class="title-group">
-            <span class="logo-badge" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M9 11l3 3L22 4" />
-                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
-              </svg>
-            </span>
-            <div>
-              <h1 id="app-title">Task Tracker</h1>
-              <p class="subtitle">Simple, focused, CI-ready demo</p>
-            </div>
-          </div>
-          <span id="task-counter" class="counter-pill" aria-live="polite">0 tasks left</span>
-        </header>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Task Tracker</title>
+</head>
 
-        <form id="task-form" class="task-form" autocomplete="off">
-          <label for="task-input" class="sr-only">New task title</label>
-          <input
-            id="task-input"
-            class="task-input"
-            type="text"
-            placeholder="What needs to get done?"
-            maxlength="120"
-            required
-          />
-          <button type="submit" class="add-button">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <line x1="12" y1="5" x2="12" y2="19" />
-              <line x1="5" y1="12" x2="19" y2="12" />
+<body>
+  <div class="bg-orb bg-orb-top" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-bottom" aria-hidden="true"></div>
+
+  <main class="app-shell">
+    <section class="card" aria-labelledby="app-title">
+      <header class="card-header">
+        <div class="title-group">
+          <span class="logo-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <path d="M9 11l3 3L22 4" />
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
             </svg>
-            <span>Add</span>
-          </button>
-        </form>
-
-        <div class="filter-bar" role="tablist" aria-label="Filter tasks">
-          <button type="button" class="filter-tab is-active" data-filter="all" role="tab" aria-selected="true">
-            All
-          </button>
-          <button type="button" class="filter-tab" data-filter="active" role="tab" aria-selected="false">
-            Active
-          </button>
-          <button type="button" class="filter-tab" data-filter="completed" role="tab" aria-selected="false">
-            Completed
-          </button>
+          </span>
+          <div>
+            <h1 id="app-title">Tracker</h1>
+            <p class="subtitle">Simple, focused, CI-ready demo</p>
+          </div>
         </div>
+        <span id="task-counter" class="counter-pill" aria-live="polite">0 tasks left</span>
+      </header>
 
-        <ul id="task-list" class="task-list" aria-label="Tasks"></ul>
-
-        <div id="empty-state" class="empty-state" hidden>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3" y="4" width="18" height="16" rx="4" />
-            <path d="M8 12h8" />
-            <path d="M8 8h5" />
+      <form id="task-form" class="task-form" autocomplete="off">
+        <label for="task-input" class="sr-only">New task title</label>
+        <input id="task-input" class="task-input" type="text" placeholder="What needs to get done?" maxlength="120"
+          required />
+        <button type="submit" class="add-button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
           </svg>
-          <p>No tasks yet — add one!</p>
-        </div>
-      </section>
+          <span>Add</span>
+        </button>
+      </form>
 
-      <footer class="footer-badge">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-          <path d="m9 12 2 2 4-4" />
+      <div class="filter-bar" role="tablist" aria-label="Filter tasks">
+        <button type="button" class="filter-tab is-active" data-filter="all" role="tab" aria-selected="true">
+          All
+        </button>
+        <button type="button" class="filter-tab" data-filter="active" role="tab" aria-selected="false">
+          Active
+        </button>
+        <button type="button" class="filter-tab" data-filter="completed" role="tab" aria-selected="false">
+          Completed
+        </button>
+      </div>
+
+      <ul id="task-list" class="task-list" aria-label="Tasks"></ul>
+
+      <div id="empty-state" class="empty-state" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+          stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="4" />
+          <path d="M8 12h8" />
+          <path d="M8 8h5" />
         </svg>
-        <span>Built &amp; verified with GitHub Actions</span>
-      </footer>
-    </main>
+        <p>No tasks yet — add one!</p>
+      </div>
+    </section>
 
-    <script type="module" src="/src/main.js"></script>
-  </body>
+    <footer class="footer-badge">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+        <path d="m9 12 2 2 4-4" />
+      </svg>
+      <span>Built &amp; verified with GitHub Actions</span>
+    </footer>
+  </main>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+
 </html>
-
