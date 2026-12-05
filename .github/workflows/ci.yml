@@ -1,131 +1,127 @@
-# This workflow runs automated Continuous Integration (CI) checks for the Task Tracker app.
-# Whenever code is pushed or a pull request targets main, GitHub runs four checks in parallel.
-# Each job sets up a clean Ubuntu machine with Node 20 and verifies tests, security, lint, and build.
 
-name: CI Pipeline
+name: CI/CD Pipeline
 
-# Trigger this workflow when commits are pushed to main or a pull request targets main.
 on:
   push:
     branches:
       - main
+
   pull_request:
     branches:
       - main
 
-# Grant read-only access to repository contents so jobs follow least-privilege security.
 permissions:
   contents: read
 
-# Define the CI jobs; all four run in parallel because none of them uses needs:.
 jobs:
-  # Run the unit test suite to verify the core task logic has no regressions.
+
+  # -----------------------------
+  # JOB 1: TESTING
+  # -----------------------------
   testing:
     name: Testing
     runs-on: ubuntu-latest
+
     steps:
-      # Download the repository files so the runner can access the code and tests.
-      - name: Checkout repository
+      - name: Checkout Repository
         uses: actions/checkout@v7
 
-      # Install Node.js 20 and cache npm packages to keep workflow runs fast.
-      - name: Set up Node.js 20
+      - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
           node-version: 20
           cache: npm
 
-      # Install exact dependencies from package-lock.json for a clean, reproducible setup.
-      - name: Install dependencies
+      - name: Install Dependencies
         run: npm ci
 
-      # Execute Node's built-in test runner to confirm every unit test passes.
-      - name: Run unit tests
+      - name: Run Unit Tests
         run: npm test
 
-  # Audit installed packages to catch known high or critical security vulnerabilities.
+
+  # -----------------------------
+  # JOB 2: SECURITY
+  # -----------------------------
   security:
     name: Security
     runs-on: ubuntu-latest
+
     steps:
-      # Download the repository files so the runner can inspect the lockfile.
-      - name: Checkout repository
+      - name: Checkout Repository
         uses: actions/checkout@v7
 
-      # Install Node.js 20 and cache npm packages to keep workflow runs fast.
-      - name: Set up Node.js 20
+      - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
           node-version: 20
           cache: npm
 
-      # Install exact dependencies from package-lock.json to match what CI audits.
-      - name: Install dependencies
+      - name: Install Dependencies
         run: npm ci
 
-      # Check dependencies for high or critical advisories so unsafe packages are flagged.
-      - name: Run security audit
+      - name: Run Security Audit
         run: npm run audit
 
-  # Lint the source and test files to enforce clean, bug-free JavaScript style.
+
+  # -----------------------------
+  # JOB 3: LINTING
+  # -----------------------------
   linting:
     name: Linting
     runs-on: ubuntu-latest
+
     steps:
-      # Download the repository files so ESLint can scan src/ and tests/.
-      - name: Checkout repository
+      - name: Checkout Repository
         uses: actions/checkout@v7
 
-      # Install Node.js 20 and cache npm packages to keep workflow runs fast.
-      - name: Set up Node.js 20
+      - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
           node-version: 20
           cache: npm
 
-      # Install exact dependencies from package-lock.json including ESLint.
-      - name: Install dependencies
+      - name: Install Dependencies
         run: npm ci
 
-      # Run ESLint across src/ and tests/ to catch syntax mistakes and unused variables.
-      - name: Run linter
+      - name: Run Linter
         run: npm run lint
 
-  # Build the production bundle with Vite and save dist/ as a downloadable artifact.
+
+  # -----------------------------
+  # JOB 4: BUILD
+  # -----------------------------
   build:
     name: Build
     runs-on: ubuntu-latest
+
     steps:
-      # Download the repository files so Vite can bundle the web app.
-      - name: Checkout repository
+      - name: Checkout Repository
         uses: actions/checkout@v7
 
-      # Install Node.js 20 and cache npm packages to keep workflow runs fast.
-      - name: Set up Node.js 20
+      - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
           node-version: 20
           cache: npm
 
-      # Install exact dependencies from package-lock.json including Vite.
-      - name: Install dependencies
+      - name: Install Dependencies
         run: npm ci
 
-      # Compile and bundle the application into dist/ to verify the production build succeeds.
-      - name: Build production bundle
+      - name: Build Production Application
         run: npm run build
 
-      # Save the compiled dist/ folder so anyone can download production-build from the run summary.
-      - name: Upload production build artifact
+      - name: Upload Build Artifact
         uses: actions/upload-artifact@v7
         with:
           name: production-build
           path: dist/
 
-        
-  # Deploy to Hostinger VPS after all CI checks pass.
+
+  # -----------------------------
+  # JOB 5: DEPLOYMENT
+  # -----------------------------
   deploy:
-    name: Deploy to Hostinger VPS
+    name: Deploy to Old Laptop
     runs-on: ubuntu-latest
 
     needs:
@@ -134,20 +130,35 @@ jobs:
       - linting
       - build
 
-    # Deploy only when code is pushed to main, not on pull requests.
+    # Deploy only when code is pushed to main
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
 
     steps:
-      - name: Deploy application through SSH
+
+      - name: Connect to Tailscale
+        uses: tailscale/github-action@v4
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+
+      - name: Verify Tailscale Connection
+        run: |
+          tailscale status
+          tailscale ping --timeout=10s 100.108.219.30
+          nc -vz -w 10 100.108.219.30 22
+
+      - name: Deploy Through Windows SSH
         uses: appleboy/ssh-action@v1.2.2
         with:
-          host: ${{ secrets.VPS_HOST }}
+          host: 100.108.219.30
           username: ${{ secrets.VPS_USERNAME }}
           key: ${{ secrets.VPS_SSH_KEY }}
-          port: ${{ secrets.VPS_PORT }}
+          port: 22
+
           script: |
-            set -e
-            cd /home/aiman_ismail1/deployments/github-actions-demo-DevOps
-            git pull --ff-only origin main
-            docker compose up -d --build
-            docker compose ps
+            echo "Connected to old laptop"
+
+            wsl.exe -d Ubuntu-24.04 -- bash -lc "cd /home/aiman_ismail1/deployments/github-actions-demo-DevOps && git pull --ff-only origin main && docker compose up -d --build && docker compose ps"
+
+            echo "Deployment completed"
