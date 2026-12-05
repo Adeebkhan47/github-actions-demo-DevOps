@@ -121,3 +121,33 @@ jobs:
         with:
           name: production-build
           path: dist/
+
+        
+  # Deploy to Hostinger VPS after all CI checks pass.
+  deploy:
+    name: Deploy to Hostinger VPS
+    runs-on: ubuntu-latest
+
+    needs:
+      - testing
+      - security
+      - linting
+      - build
+
+    # Deploy only when code is pushed to main, not on pull requests.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Deploy application through SSH
+        uses: appleboy/ssh-action@v1.2.2
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USERNAME }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: ${{ secrets.VPS_PORT }}
+          script: |
+            set -e
+            cd /home/aiman_ismail1/deployments/github-actions-demo-DevOps
+            git pull --ff-only origin main
+            docker compose up -d --build
+            docker compose ps
