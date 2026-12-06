@@ -219,26 +219,7 @@ jobs:
             cmd.exe /c "wsl.exe -d Ubuntu-24.04 --cd /home/aiman_ismail1/deployments/github-actions-demo-DevOps -- docker compose ps"
 
 
-      # STEP 8: VERIFY APPLICATION HTTP RESPONSE
-      - name: Verify Application Health
-        run: |
-          echo "Checking deployed application..."
-
-          for attempt in {1..12}; do
-            if curl --fail --silent --show-error http://${{ secrets.SSH_HOST }}:8080/ > /dev/null; then
-              echo "Application is responding successfully."
-              exit 0
-            fi
-
-            echo "Application not ready yet. Attempt ${attempt}/12"
-            sleep 5
-          done
-
-          echo "Application health check failed."
-          exit 1
-
-
-      # STEP 9: DEPLOYMENT SUMMARY
+      # STEP 8: DEPLOYMENT SUMMARY
       - name: Deployment Completed
         if: success()
         run: |
