@@ -159,14 +159,9 @@ jobs:
           capture_stdout: true
 
           script: |
-            echo "===== WINDOWS SSH CONNECTED ====="
-
-            wsl.exe -d Ubuntu-24.04 --cd /home/aiman_ismail1/deployments/github-actions-demo-DevOps -- git pull --ff-only origin main
-
+            echo "===== TEST 1: WINDOWS REMOTE SHELL ====="
+            whoami
+            echo "===== TEST 2: WSL EXECUTION ====="
+            wsl.exe -d Ubuntu-24.04 -- whoami
+            echo "===== TEST 3: PROJECT COMMIT ====="
             wsl.exe -d Ubuntu-24.04 --cd /home/aiman_ismail1/deployments/github-actions-demo-DevOps -- git log -1 --oneline
-
-            wsl.exe -d Ubuntu-24.04 --cd /home/aiman_ismail1/deployments/github-actions-demo-DevOps -- docker compose up -d --build --force-recreate
-
-            wsl.exe -d Ubuntu-24.04 --cd /home/aiman_ismail1/deployments/github-actions-demo-DevOps -- docker compose ps
-
-            echo "===== DEPLOYMENT COMPLETED ====="
