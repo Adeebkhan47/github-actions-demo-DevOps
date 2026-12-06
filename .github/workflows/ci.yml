@@ -111,7 +111,7 @@ jobs:
 
   # JOB 5: DEPLOYMENT
   deploy:
-    name: Deploy to Old Laptop
+    name: Deploy to Aiman's Laptop
     runs-on: ubuntu-latest
 
     needs:
@@ -120,10 +120,12 @@ jobs:
       - linting
       - build
 
+    # Deploy only after a push to main, never on pull requests.
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
 
     steps:
 
+      # STEP 1: CONNECT TO TAILSCALE
       - name: Connect to Tailscale
         uses: tailscale/github-action@v4
         with:
@@ -131,24 +133,29 @@ jobs:
           oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
           tags: tag:ci
 
+      # STEP 2: VERIFY TAILSCALE
       - name: Verify Tailscale Connection
         run: |
           tailscale status
 
+      # STEP 3: TEST SSH PORT
       - name: Test SSH Port
         run: |
-          nc -vz -w 10 100.108.219.30 22
+          nc -vz -w 10 "${{ secrets.SSH_HOST }}" "${{ secrets.SSH_PORT }}"
 
+      # STEP 4: DEPLOY THROUGH WINDOWS SSH
       - name: Deploy Through Windows SSH
         uses: appleboy/ssh-action@v1.2.2
         with:
-          host: 100.108.219.30
-          username: ${{ secrets.VPS_USERNAME }}
-          key: ${{ secrets.VPS_SSH_KEY }}
-          port: 22
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USERNAME }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: ${{ secrets.SSH_PORT }}
+          timeout: 30s
+          command_timeout: 10m
 
           script: |
-            echo "Connected to old laptop"
+            echo "Connected to Aiman's Windows laptop"
 
             wsl.exe -d Ubuntu-24.04 -- bash -lc "cd /home/aiman_ismail1/deployments/github-actions-demo-DevOps && git pull --ff-only origin main && docker compose up -d --build && docker compose ps"
 
