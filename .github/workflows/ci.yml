@@ -146,8 +146,8 @@ jobs:
           nc -vz -w 10 "${{ secrets.SSH_HOST }}" "${{ secrets.SSH_PORT }}"
 
 
-      # STEP 4: DEPLOY THROUGH WINDOWS SSH
-      - name: Deploy Through Windows SSH
+      # STEP 4: DIAGNOSE WINDOWS SSH EXECUTION
+      - name: Diagnose Windows SSH Execution
         uses: appleboy/ssh-action@v1.2.2
         with:
           host: ${{ secrets.SSH_HOST }}
@@ -155,13 +155,8 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: ${{ secrets.SSH_PORT }}
           timeout: 30s
-          command_timeout: 10m
+          command_timeout: 2m
           capture_stdout: true
 
           script: |
-            echo "===== TEST 1: WINDOWS REMOTE SHELL ====="
-            whoami
-            echo "===== TEST 2: WSL EXECUTION ====="
-            wsl.exe -d Ubuntu-24.04 -- whoami
-            echo "===== TEST 3: PROJECT COMMIT ====="
-            wsl.exe -d Ubuntu-24.04 --cd /home/aiman_ismail1/deployments/github-actions-demo-DevOps -- git log -1 --oneline
+            cmd.exe /c whoami
