@@ -159,4 +159,4 @@ jobs:
           capture_stdout: true
 
           script: |
-            cmd.exe /c "wsl.exe -d Ubuntu-24.04 --cd /home/aiman_ismail1/deployments/github-actions-demo-DevOps -- git pull --ff-only origin main"
+            cmd.exe /c "wsl.exe -d Ubuntu-24.04 --cd /home/aiman_ismail1/deployments/github-actions-demo-DevOps -- docker compose up -d --build --force-recreate"
