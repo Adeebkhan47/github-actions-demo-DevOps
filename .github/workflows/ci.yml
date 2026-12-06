@@ -159,4 +159,4 @@ jobs:
           capture_stdout: true
 
           script: |
-            cmd.exe /c whoami
+            cmd.exe /c "wsl.exe -d Ubuntu-24.04 -- whoami"
