@@ -158,10 +158,21 @@ jobs:
           command_timeout: 10m
 
           script: |
-            echo "===== CONNECTED TO AIMAN'S WINDOWS LAPTOP ====="
+            echo "===== WINDOWS SSH CONNECTED ====="
 
-            wsl.exe -d Ubuntu-24.04 -- bash -lc "set -e; cd /home/aiman_ismail1/deployments/github-actions-demo-DevOps && echo '===== PULLING LATEST CODE =====' && git pull --ff-only origin main && echo '===== REBUILDING DOCKER =====' && docker compose up -d --build --force-recreate && echo '===== CHECKING CONTAINERS =====' && docker compose ps && echo '===== DEPLOYMENT SUCCESSFUL ====='"
+            echo "===== PULLING LATEST CODE ====="
+            wsl.exe -d Ubuntu-24.04 --cd /home/aiman_ismail1/deployments/github-actions-demo-DevOps -- git pull --ff-only origin main
 
             if errorlevel 1 exit /b 1
 
-            echo "===== DEPLOYMENT COMPLETED ====="
+            echo "===== REBUILDING DOCKER ====="
+            wsl.exe -d Ubuntu-24.04 --cd /home/aiman_ismail1/deployments/github-actions-demo-DevOps -- docker compose up -d --build --force-recreate
+
+            if errorlevel 1 exit /b 1
+
+            echo "===== CHECKING CONTAINERS ====="
+            wsl.exe -d Ubuntu-24.04 --cd /home/aiman_ismail1/deployments/github-actions-demo-DevOps -- docker compose ps
+
+            if errorlevel 1 exit /b 1
+
+            echo "===== DEPLOYMENT COMPLETED SUCCESSFULLY ====="
